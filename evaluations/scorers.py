@@ -4,6 +4,8 @@ import re
 
 from langchain_openai import ChatOpenAI
 
+from src.config.settings import get_settings
+
 
 def score_routing_accuracy(output: dict, expected: dict) -> dict:
     """
@@ -42,7 +44,8 @@ def score_sales_data_quality(output: str, expected: dict) -> dict:
     Returns:
         Score dict with normalized score (0.0-1.0)
     """
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    settings = get_settings()
+    llm = ChatOpenAI(model=settings.openai_mini_model, temperature=0)
 
     prompt = f"""You are evaluating the quality of a sales data response.
 
@@ -99,7 +102,8 @@ def score_conversation_coherence(output: dict, expected: dict) -> dict:
     Returns:
         Score dict with normalized score (0.0-1.0)
     """
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    settings = get_settings()
+    llm = ChatOpenAI(model=settings.openai_mini_model, temperature=0)
 
     conversation_text = "\n".join(output.get("turns", []))
 

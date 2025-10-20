@@ -4,23 +4,28 @@ import asyncio
 
 import braintrust
 
-from approaches.distributed.services import handle_sales_request
 from evaluations.datasets import load_sales_accuracy_dataset
 from evaluations.scorers import score_sales_data_quality
-from shared.models import ConversationRequest
+from src.agents.support_agent import create_support_agent
+
+# Create agent once
+agent = create_support_agent()
 
 
 async def eval_sales_case(case: dict) -> str:
     """Evaluate a single sales accuracy test case."""
-    request = ConversationRequest(
-        restaurant_id=case["restaurant_id"],
-        message=case["input"],
-        conversation_history=[]
-    )
+    # Build message with restaurant context
+    message_with_context = f"[Restaurant ID: {case['restaurant_id']}]\n\n{case['input']}"
 
-    response = await handle_sales_request(request, parent_trace_id=None)
+    # Invoke agent
+    result = await agent.ainvoke({
+        "messages": [{"role": "user", "content": message_with_context}]
+    })
 
-    return response.message
+    # Extract response
+    final_message = result["messages"][-1]["content"]
+
+    return final_message
 
 
 async def main():
@@ -32,7 +37,7 @@ async def main():
         data=dataset,
         task=eval_sales_case,
         scores=[score_sales_data_quality],
-        metadata={"approach": "distributed"}
+        metadata={"approach": "deep_agents"}
     )
 
     print(f"✅ Evaluated {len(dataset)} sales cases")

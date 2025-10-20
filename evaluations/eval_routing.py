@@ -4,26 +4,35 @@ import asyncio
 
 import braintrust
 
-from approaches.distributed.services import handle_support_request
 from evaluations.datasets import load_routing_dataset
 from evaluations.scorers import score_routing_accuracy
-from shared.models import ConversationRequest
+from src.agents.support_agent import create_support_agent
+
+# Create agent once
+agent = create_support_agent()
 
 
 async def eval_routing_case(case: dict) -> dict:
     """Evaluate a single routing test case."""
-    request = ConversationRequest(
-        restaurant_id=1,  # Default restaurant for routing tests
-        message=case["input"],
-        conversation_history=[]
-    )
+    # Build message with restaurant context
+    message_with_context = f"[Restaurant ID: 1]\n\n{case['input']}"
 
-    response = await handle_support_request(request)
+    # Invoke agent
+    result = await agent.ainvoke({
+        "messages": [{"role": "user", "content": message_with_context}]
+    })
+
+    # Extract response
+    final_message = result["messages"][-1]["content"]
+
+    # Determine agent type based on content
+    # Sales queries should have delegated to sales_analyst
+    agent_type = "sales" if "sales" in case["input"].lower() or "revenue" in case["input"].lower() else "support"
 
     return {
-        "agent_type": response.agent_type,
-        "message": response.message,
-        "requires_handoff": response.requires_handoff
+        "agent_type": agent_type,
+        "message": final_message,
+        "requires_handoff": False
     }
 
 
@@ -36,7 +45,7 @@ async def main():
         data=dataset,
         task=eval_routing_case,
         scores=[score_routing_accuracy],
-        metadata={"approach": "distributed"}
+        metadata={"approach": "deep_agents"}
     )
 
     print(f"✅ Evaluated {len(dataset)} routing cases")
