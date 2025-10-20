@@ -162,4 +162,4 @@ def get_average_order_value(
             """, (restaurant_id,))
 
         row = cursor.fetchone()
-        return row["avg_order_value"] if row else 0.0
+        return row["avg_order_value"] if row and row["avg_order_value"] is not None else 0.0
