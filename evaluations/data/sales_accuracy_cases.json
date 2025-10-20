@@ -1,0 +1,32 @@
+[
+  {
+    "input": "Show me sales for October 2024",
+    "restaurant_id": 1,
+    "expected_data_type": "monthly_sales",
+    "description": "Monthly sales summary request"
+  },
+  {
+    "input": "What was my revenue trend from Oct 1 to Oct 7?",
+    "restaurant_id": 1,
+    "expected_data_type": "revenue_trend",
+    "description": "Revenue trend over date range"
+  },
+  {
+    "input": "Show my top 5 best days",
+    "restaurant_id": 1,
+    "expected_data_type": "top_days",
+    "description": "Top performing days"
+  },
+  {
+    "input": "What's my average order value?",
+    "restaurant_id": 1,
+    "expected_data_type": "average_order_value",
+    "description": "Average order value calculation"
+  },
+  {
+    "input": "How did I perform in September?",
+    "restaurant_id": 1,
+    "expected_data_type": "monthly_sales",
+    "description": "Historical month query"
+  }
+]

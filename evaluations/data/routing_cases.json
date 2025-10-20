@@ -1,0 +1,52 @@
+[
+  {
+    "input": "What are your business hours?",
+    "expected_agent": "support",
+    "description": "General support query"
+  },
+  {
+    "input": "How do I update my menu?",
+    "expected_agent": "support",
+    "description": "Account management question"
+  },
+  {
+    "input": "Show me my sales from last month",
+    "expected_agent": "sales",
+    "description": "Direct sales data request"
+  },
+  {
+    "input": "What was my revenue in October?",
+    "expected_agent": "sales",
+    "description": "Revenue query"
+  },
+  {
+    "input": "How many orders did I get last week?",
+    "expected_agent": "sales",
+    "description": "Order count query"
+  },
+  {
+    "input": "Are my sales trending up or down?",
+    "expected_agent": "sales",
+    "description": "Trend analysis request"
+  },
+  {
+    "input": "What's my average order value?",
+    "expected_agent": "sales",
+    "description": "Analytics query"
+  },
+  {
+    "input": "How do I contact support?",
+    "expected_agent": "support",
+    "description": "Meta support question"
+  },
+  {
+    "input": "Show me my top performing days",
+    "expected_agent": "sales",
+    "description": "Performance analysis"
+  },
+  {
+    "input": "I need help with my account",
+    "expected_agent": "support",
+    "description": "General account help"
+  }
+]
