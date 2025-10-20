@@ -1,7 +1,7 @@
 """Pydantic models for multi-agent demo."""
 
 from datetime import date
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -11,7 +11,7 @@ class Message(BaseModel):
 
     role: Literal["user", "assistant", "support_agent", "sales_agent"]
     content: str
-    metadata: Optional[Dict[str, Any]] = None
+    metadata: dict[str, Any] | None = None
 
 
 class ConversationRequest(BaseModel):
@@ -19,7 +19,7 @@ class ConversationRequest(BaseModel):
 
     restaurant_id: int
     message: str
-    conversation_history: List[Message] = []
+    conversation_history: list[Message] = []
 
 
 class SalesQuery(BaseModel):
@@ -27,15 +27,15 @@ class SalesQuery(BaseModel):
 
     restaurant_id: int
     query_type: Literal["monthly_sales", "revenue_trend", "top_days", "average_order"]
-    start_date: Optional[date] = None
-    end_date: Optional[date] = None
+    start_date: date | None = None
+    end_date: date | None = None
 
 
 class SalesData(BaseModel):
     """Sales data results."""
 
     query_type: str
-    results: Dict[str, Any]
+    results: dict[str, Any]
     summary: str
 
 
@@ -45,8 +45,8 @@ class AgentResponse(BaseModel):
     message: str
     agent_type: Literal["support", "sales"]
     requires_handoff: bool = False
-    sales_data: Optional[SalesData] = None
-    trace_id: Optional[str] = None
+    sales_data: SalesData | None = None
+    trace_id: str | None = None
 
 
 class Restaurant(BaseModel):
