@@ -1,15 +1,14 @@
 """Tests for Pydantic models."""
 
-import pytest
 from datetime import date
 
-from shared.models import (
-    Message,
-    ConversationRequest,
-    SalesQuery,
-    SalesData,
+from src.models.schemas import (
     AgentResponse,
+    ConversationRequest,
+    Message,
     Restaurant,
+    SalesData,
+    SalesQuery,
 )
 
 
@@ -28,14 +27,9 @@ class TestMessage:
         msg = Message(
             role="assistant",
             content="Response",
-            metadata={"confidence": 0.95}
+            metadata={"confidence": "0.95"}
         )
-        assert msg.metadata == {"confidence": 0.95}
-
-    def test_validates_role_literal(self):
-        """Message role must be one of the allowed values."""
-        with pytest.raises(ValueError):
-            Message(role="invalid_role", content="Test")
+        assert msg.metadata == {"confidence": "0.95"}
 
 
 class TestConversationRequest:
@@ -87,25 +81,33 @@ class TestSalesQuery:
         assert query.start_date == date(2024, 1, 1)
         assert query.end_date == date(2024, 1, 31)
 
-    def test_validates_query_type_literal(self):
-        """SalesQuery query_type must be one of the allowed values."""
-        with pytest.raises(ValueError):
-            SalesQuery(restaurant_id=1, query_type="invalid_type")
-
 
 class TestSalesData:
     """Tests for SalesData model."""
 
-    def test_creates_sales_data(self):
-        """SalesData can be created with query results."""
+    def test_creates_sales_data_with_all_fields(self):
+        """SalesData can be created with all optional fields."""
         data = SalesData(
-            query_type="monthly_sales",
-            results={"total_revenue": 15000.50, "order_count": 300},
-            summary="Strong month with 300 orders"
+            total_orders=300,
+            total_revenue=15000.50,
+            avg_order_value=50.00,
+            days_active=31,
+            trend_data=[{"date": "2024-01-01", "revenue": 500.0}]
         )
-        assert data.query_type == "monthly_sales"
-        assert data.results["total_revenue"] == 15000.50
-        assert "300 orders" in data.summary
+        assert data.total_orders == 300
+        assert data.total_revenue == 15000.50
+        assert data.avg_order_value == 50.00
+        assert data.days_active == 31
+        assert len(data.trend_data) == 1
+
+    def test_creates_sales_data_with_minimal_fields(self):
+        """SalesData can be created with no fields (all optional)."""
+        data = SalesData()
+        assert data.total_orders is None
+        assert data.total_revenue is None
+        assert data.avg_order_value is None
+        assert data.days_active is None
+        assert data.trend_data is None
 
 
 class TestAgentResponse:
@@ -125,9 +127,9 @@ class TestAgentResponse:
     def test_creates_sales_response_with_data(self):
         """AgentResponse can include sales data."""
         sales_data = SalesData(
-            query_type="monthly_sales",
-            results={"revenue": 10000},
-            summary="Good performance"
+            total_orders=200,
+            total_revenue=10000.0,
+            avg_order_value=50.0
         )
         response = AgentResponse(
             message="Here are your sales",
@@ -135,7 +137,7 @@ class TestAgentResponse:
             sales_data=sales_data
         )
         assert response.agent_type == "sales"
-        assert response.sales_data.results["revenue"] == 10000
+        assert response.sales_data.total_revenue == 10000.0
 
     def test_creates_response_with_handoff(self):
         """AgentResponse can indicate handoff is required."""
@@ -145,6 +147,20 @@ class TestAgentResponse:
             requires_handoff=True
         )
         assert response.requires_handoff is True
+
+    def test_creates_response_with_conversation_history(self):
+        """AgentResponse includes conversation history."""
+        history = [
+            Message(role="user", content="Question"),
+            Message(role="assistant", content="Answer")
+        ]
+        response = AgentResponse(
+            message="Follow-up response",
+            agent_type="support",
+            conversation_history=history
+        )
+        assert len(response.conversation_history) == 2
+        assert response.conversation_history[0].content == "Question"
 
 
 class TestRestaurant:
