@@ -1,21 +1,22 @@
 """Tests for database layer."""
 
-import pytest
 import sqlite3
+import tempfile
 from datetime import date, timedelta
 from pathlib import Path
-import tempfile
+from unittest.mock import Mock
 
-from shared.database import (
-    get_db,
-    init_database,
-    get_restaurant,
+import pytest
+
+from src.database.operations import (
     get_all_restaurants,
+    get_average_order_value,
+    get_db,
     get_monthly_sales,
+    get_restaurant,
     get_revenue_trend,
     get_top_performing_days,
-    get_average_order_value,
-    DATABASE_PATH,
+    init_database,
 )
 
 
@@ -26,8 +27,12 @@ def test_db(monkeypatch):
     temp_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
     temp_db.close()
 
-    # Patch DATABASE_PATH to use temp database
-    monkeypatch.setattr("shared.database.DATABASE_PATH", Path(temp_db.name))
+    # Create mock settings with temp database path
+    mock_settings = Mock()
+    mock_settings.database_path = Path(temp_db.name)
+
+    # Patch get_settings to use mock settings
+    monkeypatch.setattr("src.database.operations.get_settings", lambda: mock_settings)
 
     # Initialize schema
     init_database()
