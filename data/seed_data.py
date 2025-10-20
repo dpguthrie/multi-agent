@@ -3,7 +3,8 @@
 import random
 from datetime import date, timedelta
 
-from shared.database import DATABASE_PATH, get_db, init_database
+from src.config.settings import get_settings
+from src.database.operations import get_db, init_database
 
 
 def seed_restaurants():
@@ -88,12 +89,13 @@ def main():
 
     print("Seeding data...")
     seed_restaurants()
-    print(f"✓ Seeded 5 restaurants")
+    print("✓ Seeded 5 restaurants")
 
     seed_sales()
-    print(f"✓ Seeded sales records for 6 months")
+    print("✓ Seeded sales records for 6 months")
 
-    print(f"\n✅ Database seeded successfully at {DATABASE_PATH}")
+    settings = get_settings()
+    print(f"\n✅ Database seeded successfully at {settings.database_path}")
 
 
 if __name__ == "__main__":

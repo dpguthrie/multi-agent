@@ -1,12 +1,13 @@
 """Tests for database seeding."""
 
-import pytest
-from datetime import date, timedelta
-from pathlib import Path
 import tempfile
+from pathlib import Path
+from unittest.mock import Mock
 
-from shared.database import get_db, get_all_restaurants, init_database
-from data.seed_data import seed_restaurants, seed_sales, main
+import pytest
+
+from data.seed_data import main, seed_restaurants, seed_sales
+from src.database.operations import get_all_restaurants, get_db, init_database
 
 
 @pytest.fixture
@@ -15,8 +16,13 @@ def clean_db(monkeypatch):
     temp_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
     temp_db.close()
 
-    monkeypatch.setattr("shared.database.DATABASE_PATH", Path(temp_db.name))
-    monkeypatch.setattr("data.seed_data.DATABASE_PATH", Path(temp_db.name))
+    # Create mock settings with temp database path
+    mock_settings = Mock()
+    mock_settings.database_path = Path(temp_db.name)
+
+    # Patch get_settings in both modules
+    monkeypatch.setattr("src.database.operations.get_settings", lambda: mock_settings)
+    monkeypatch.setattr("data.seed_data.get_settings", lambda: mock_settings)
 
     init_database()
 
