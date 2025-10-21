@@ -80,3 +80,40 @@ def search_doordash_help(query: str, max_results: int = 5) -> dict[str, Any]:
     except Exception as e:
         logger.error(f"Error searching DoorDash help: {e}")
         return {"error": f"Unable to fetch help articles: {str(e)}"}
+
+
+@tool
+def fetch_help_article(url: str) -> str:
+    """
+    Fetch the full content of a DoorDash help article as markdown.
+
+    Args:
+        url: Article URL (relative path like '/merchants/s/article/...' or full URL)
+
+    Returns:
+        Clean markdown content of the article.
+        On error, returns error message as string.
+    """
+    try:
+        # Initialize Firecrawl client
+        settings = get_settings()
+        firecrawl = FirecrawlApp(api_key=settings.firecrawl_api_key)
+
+        # Prepend base URL if relative path
+        if url.startswith('/'):
+            full_url = f"https://help.doordash.com{url}"
+        else:
+            full_url = url
+
+        logger.info(f"Fetching help article: {full_url}")
+
+        # Scrape article content
+        response = firecrawl.scrape_url(full_url, formats=['markdown'])
+        markdown_content = response.get('markdown', '')
+
+        logger.info(f"Fetched article ({len(markdown_content)} characters)")
+        return markdown_content
+
+    except Exception as e:
+        logger.error(f"Error fetching article {url}: {e}")
+        return f"Error fetching article: {str(e)}"
