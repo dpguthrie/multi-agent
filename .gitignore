@@ -30,3 +30,9 @@ data/*.db
 
 # Braintrust
 .braintrust/
+
+.pytest_cache/
+.ruff_cache
+
+# Worktrees
+.worktrees/
