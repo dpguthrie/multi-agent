@@ -21,6 +21,9 @@ class Settings(BaseSettings):
         ..., description="Braintrust API key for evaluation and tracing (optional)"
     )
 
+    # Firecrawl
+    firecrawl_api_key: str = Field(default="", validation_alias="FIRECRAWL_API_KEY")
+
     # Application settings
     project_name: str = Field(
         "doordash-multi-agent-demo", description="Project name for Braintrust"

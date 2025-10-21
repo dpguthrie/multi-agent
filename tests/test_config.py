@@ -67,3 +67,18 @@ class TestSettings:
         settings2 = get_settings()
 
         assert settings1 is settings2
+
+
+def test_settings_has_firecrawl_api_key(monkeypatch):
+    """Test that settings includes firecrawl_api_key field."""
+    from src.config import get_settings
+
+    # Clear cache to get fresh settings
+    get_settings.cache_clear()
+
+    # Set required env var
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    settings = get_settings()
+    assert hasattr(settings, 'firecrawl_api_key')
+    assert isinstance(settings.firecrawl_api_key, str)
