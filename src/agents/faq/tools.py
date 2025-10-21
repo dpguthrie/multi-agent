@@ -34,45 +34,41 @@ def search_doordash_help(query: str, max_results: int = 5) -> dict[str, Any]:
         # Construct search URL
         encoded_query = urllib.parse.quote(query)
         search_url = (
-            f"https://help.doordash.com/merchants/s/global-search/"
-            f"{encoded_query}?language=en_US"
+            f"https://help.doordash.com/merchants/s/global-search/{encoded_query}?language=en_US"
         )
 
         logger.info(f"Searching DoorDash help: {search_url}")
 
         # Scrape search results page
-        response = firecrawl.scrape_url(search_url, formats=['markdown', 'html'])
-        html_content = response.get('html', '')
+        response = firecrawl.scrape_url(search_url, formats=["markdown", "html"])
+        data = response.get("data", {})
+        html_content = data.get("html", "")
 
         # Parse HTML to extract article links
-        soup = BeautifulSoup(html_content, 'html.parser')
-        list_content = soup.find('div', class_='listContent')
+        soup = BeautifulSoup(html_content, "html.parser")
+        list_content = soup.find("div", class_="listContent")
 
         if not list_content:
             logger.warning("No listContent div found in search results")
             return {"results": []}
 
         articles = []
-        result_items = list_content.find_all('li', class_='kbResultStencil', limit=max_results)
+        result_items = list_content.find_all("li", class_="kbResultStencil", limit=max_results)
 
         for item in result_items:
             # Extract link and title
-            link_elem = item.find('a')
+            link_elem = item.find("a")
             if not link_elem:
                 continue
 
-            url = link_elem.get('href', '')
+            url = link_elem.get("href", "")
             title = link_elem.get_text(strip=True)
 
             # Extract snippet from resultBody
-            snippet_elem = item.find('div', class_='resultBody')
+            snippet_elem = item.find("div", class_="resultBody")
             snippet = snippet_elem.get_text(strip=True) if snippet_elem else ""
 
-            articles.append({
-                "title": title,
-                "url": url,
-                "snippet": snippet
-            })
+            articles.append({"title": title, "url": url, "snippet": snippet})
 
         logger.info(f"Found {len(articles)} articles")
         return {"results": articles}
@@ -100,7 +96,7 @@ def fetch_help_article(url: str) -> str:
         firecrawl = FirecrawlApp(api_key=settings.firecrawl_api_key)
 
         # Prepend base URL if relative path
-        if url.startswith('/'):
+        if url.startswith("/"):
             full_url = f"https://help.doordash.com{url}"
         else:
             full_url = url
@@ -108,8 +104,9 @@ def fetch_help_article(url: str) -> str:
         logger.info(f"Fetching help article: {full_url}")
 
         # Scrape article content
-        response = firecrawl.scrape_url(full_url, formats=['markdown'])
-        markdown_content = response.get('markdown', '')
+        response = firecrawl.scrape_url(full_url, formats=["markdown"])
+        data = response.get("data", {})
+        markdown_content = data.get("markdown", "")
 
         logger.info(f"Fetched article ({len(markdown_content)} characters)")
         return markdown_content

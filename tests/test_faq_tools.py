@@ -17,8 +17,10 @@ class TestSearchDoorDashHelp:
         mock_firecrawl = Mock()
         mock_firecrawl_class.return_value = mock_firecrawl
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '',
-            'html': '<div class="listContent"></div>'
+            'data': {
+                'markdown': '',
+                'html': '<div class="listContent"></div>'
+            }
         }
 
         search_doordash_help.invoke({"query": "covid help"})
@@ -43,19 +45,21 @@ class TestSearchDoorDashHelp:
         mock_firecrawl_class.return_value = mock_firecrawl
         # Mock Firecrawl response with sample HTML
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '',
-            'html': '''
-            <div class="listContent">
-                <li class="kbResultStencil">
-                    <a href="/merchants/s/article/covid-19" title="COVID-19 Resources">
-                        <span>COVID-19 Merchant Resources</span>
-                    </a>
-                    <div class="resultBody">
-                        <span>DoorDash COVID-19 resources for merchants...</span>
-                    </div>
-                </li>
-            </div>
-            '''
+            'data': {
+                'markdown': '',
+                'html': '''
+                <div class="listContent">
+                    <li class="kbResultStencil">
+                        <a href="/merchants/s/article/covid-19" title="COVID-19 Resources">
+                            <span>COVID-19 Merchant Resources</span>
+                        </a>
+                        <div class="resultBody">
+                            <span>DoorDash COVID-19 resources for merchants...</span>
+                        </div>
+                    </li>
+                </div>
+                '''
+            }
         }
 
         result = search_doordash_help.invoke({"query": "covid help"})
@@ -84,8 +88,10 @@ class TestSearchDoorDashHelp:
             for i in range(10)
         ])
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '',
-            'html': f'<div class="listContent">{articles_html}</div>'
+            'data': {
+                'markdown': '',
+                'html': f'<div class="listContent">{articles_html}</div>'
+            }
         }
 
         result = search_doordash_help.invoke({"query": "test query", "max_results": 3})
@@ -105,8 +111,10 @@ class TestSearchDoorDashHelp:
         mock_firecrawl = Mock()
         mock_firecrawl_class.return_value = mock_firecrawl
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '',
-            'html': '<div class="listContent"></div>'
+            'data': {
+                'markdown': '',
+                'html': '<div class="listContent"></div>'
+            }
         }
 
         result = search_doordash_help.invoke({"query": "nonexistent query"})
@@ -145,7 +153,9 @@ class TestFetchHelpArticle:
         mock_firecrawl = Mock()
         mock_firecrawl_class.return_value = mock_firecrawl
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '# Article Title\n\nArticle content here.'
+            'data': {
+                'markdown': '# Article Title\n\nArticle content here.'
+            }
         }
 
         result = fetch_help_article.invoke({"url": "/merchants/s/article/covid-19"})
@@ -166,7 +176,9 @@ class TestFetchHelpArticle:
         mock_firecrawl = Mock()
         mock_firecrawl_class.return_value = mock_firecrawl
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '# Test'
+            'data': {
+                'markdown': '# Test'
+            }
         }
 
         fetch_help_article.invoke({"url": "/merchants/s/article/test"})
@@ -187,7 +199,9 @@ class TestFetchHelpArticle:
         mock_firecrawl = Mock()
         mock_firecrawl_class.return_value = mock_firecrawl
         mock_firecrawl.scrape_url.return_value = {
-            'markdown': '# Test'
+            'data': {
+                'markdown': '# Test'
+            }
         }
 
         full_url = "https://help.doordash.com/merchants/s/article/test"

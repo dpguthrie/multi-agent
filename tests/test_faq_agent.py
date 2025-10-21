@@ -27,20 +27,24 @@ class TestFAQAgent:
         mock_firecrawl.scrape_url.side_effect = [
             # Search results
             {
-                'html': '''
-                <div class="listContent">
-                    <li class="kbResultStencil">
-                        <a href="/merchants/s/article/test" title="Test Article">
-                            <span>Test Article</span>
-                        </a>
-                    </li>
-                </div>
-                ''',
-                'markdown': ''
+                'data': {
+                    'html': '''
+                    <div class="listContent">
+                        <li class="kbResultStencil">
+                            <a href="/merchants/s/article/test" title="Test Article">
+                                <span>Test Article</span>
+                            </a>
+                        </li>
+                    </div>
+                    ''',
+                    'markdown': ''
+                }
             },
             # Article content
             {
-                'markdown': '# Test Article\n\nThis is test content about merchant help.'
+                'data': {
+                    'markdown': '# Test Article\n\nThis is test content about merchant help.'
+                }
             }
         ]
 
@@ -99,8 +103,10 @@ class TestFAQAgent:
         mock_firecrawl = Mock()
         mock_firecrawl_class.return_value = mock_firecrawl
         mock_firecrawl.scrape_url.return_value = {
-            'html': '<div class="listContent"></div>',
-            'markdown': ''
+            'data': {
+                'html': '<div class="listContent"></div>',
+                'markdown': ''
+            }
         }
 
         # Mock LLM
