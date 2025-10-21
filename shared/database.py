@@ -3,15 +3,15 @@
 import sqlite3
 from contextlib import contextmanager
 from datetime import date
-from pathlib import Path
 
-DATABASE_PATH = Path(__file__).parent.parent / "data" / "restaurant_sales.db"
+from shared.config import get_settings
 
 
 @contextmanager
 def get_db():
     """Get database connection context manager."""
-    conn = sqlite3.connect(DATABASE_PATH)
+    settings = get_settings()
+    conn = sqlite3.connect(settings.database_path)
     conn.row_factory = sqlite3.Row
     try:
         yield conn

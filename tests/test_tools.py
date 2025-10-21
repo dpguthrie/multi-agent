@@ -1,18 +1,19 @@
 """Tests for sales agent tools."""
 
-import pytest
-from datetime import date
-from pathlib import Path
 import tempfile
+from pathlib import Path
+from unittest.mock import Mock
 
-from shared.database import init_database, get_db
+import pytest
+
 from agents.tools import (
+    SALES_TOOLS,
+    query_average_order_value,
     query_monthly_sales,
     query_revenue_trend,
     query_top_performing_days,
-    query_average_order_value,
-    SALES_TOOLS,
 )
+from shared.database import get_db, init_database
 
 
 @pytest.fixture
@@ -21,8 +22,12 @@ def test_db_with_data(monkeypatch):
     temp_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
     temp_db.close()
 
-    monkeypatch.setattr("shared.database.DATABASE_PATH", Path(temp_db.name))
-    monkeypatch.setattr("agents.tools.DATABASE_PATH", Path(temp_db.name))
+    # Create mock settings with temp database path
+    mock_settings = Mock()
+    mock_settings.database_path = Path(temp_db.name)
+
+    # Patch get_settings
+    monkeypatch.setattr("shared.database.get_settings", lambda: mock_settings)
 
     init_database()
 
@@ -121,7 +126,7 @@ class TestQueryTopPerformingDays:
 
         assert "Top 3 performing days" in result
         # Count the lines (excluding header)
-        lines = [l for l in result.split("\n") if l.strip() and "Top" not in l]
+        lines = [line for line in result.split("\n") if line.strip() and "Top" not in line]
         assert len(lines) == 3
 
     def test_returns_no_data_message_when_no_sales(self, test_db_with_data):

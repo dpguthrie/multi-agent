@@ -1,9 +1,10 @@
 """Tests for sales agent."""
 
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
-from agents.sales_agent import run_sales_agent, SALES_SYSTEM_PROMPT
+import pytest
+
+from agents.sales_agent import SALES_SYSTEM_PROMPT, run_sales_agent
 from shared.models import Message
 
 

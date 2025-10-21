@@ -17,9 +17,8 @@ class Settings(BaseSettings):
     # Required API keys
     openai_api_key: str = Field(..., description="OpenAI API key for LLM calls")
 
-    # Optional API keys
     braintrust_api_key: str | None = Field(
-        None, description="Braintrust API key for evaluation and tracing (optional)"
+        ..., description="Braintrust API key for evaluation and tracing (optional)"
     )
 
     # Application settings
@@ -29,9 +28,7 @@ class Settings(BaseSettings):
 
     # Database settings
     database_path: Path = Field(
-        default_factory=lambda: Path(__file__).parent.parent.parent
-        / "data"
-        / "restaurant_sales.db",
+        default_factory=lambda: Path(__file__).parent.parent / "data" / "restaurant_sales.db",
         description="Path to SQLite database",
     )
 

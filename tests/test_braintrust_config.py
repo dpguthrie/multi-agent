@@ -1,6 +1,5 @@
 """Tests for Braintrust configuration."""
 
-import pytest
 
 
 class TestBraintrustConfig:

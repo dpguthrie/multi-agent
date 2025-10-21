@@ -1,7 +1,8 @@
 """Tests for LangGraph state machine."""
 
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 
 from approaches.langgraph.graph import create_agent_graph
 

@@ -1,12 +1,11 @@
 """Tests for LLM-as-Judge scorers."""
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 from evaluations.scorers import (
+    score_conversation_coherence,
     score_routing_accuracy,
     score_sales_data_quality,
-    score_conversation_coherence,
 )
 
 

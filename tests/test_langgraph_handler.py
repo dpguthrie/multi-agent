@@ -1,10 +1,11 @@
 """Tests for LangGraph request handler."""
 
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 
 from approaches.langgraph.handler import handle_conversation
-from shared.models import ConversationRequest, Message
+from shared.models import ConversationRequest
 
 
 class TestLangGraphHandler:
