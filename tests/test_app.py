@@ -107,3 +107,37 @@ class TestDistributedEndpoints:
             )
 
             assert response.status_code == 200
+
+
+class TestFAQEndpoint:
+    """Tests for FAQ agent endpoint."""
+
+    @patch('app.faq_agent')
+    def test_faq_endpoint_accepts_post(self, mock_agent):
+        """Test that FAQ endpoint accepts POST requests."""
+        from langchain_core.messages import AIMessage, HumanMessage
+
+        from app import app
+
+        client = TestClient(app)
+
+        # Mock agent response
+        mock_agent.invoke.return_value = {
+            "messages": [
+                HumanMessage(content="How do I change my hours?"),
+                AIMessage(content="You can change your hours in the merchant portal. [Source](url)")
+            ]
+        }
+
+        response = client.post(
+            "/api/v1/faq",
+            json={
+                "restaurant_id": 1,
+                "message": "How do I change my hours?"
+            }
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert "response" in data
+        assert "You can change your hours" in data["response"]

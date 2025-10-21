@@ -3,11 +3,14 @@
 from fastapi import FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
 
+from langchain_core.messages import HumanMessage
+
 from approaches.distributed.services import handle_sales_request, handle_support_request
 from approaches.langgraph.handler import handle_conversation
 from data.seed_data import main as seed_main
 from shared.database import get_all_restaurants, init_database
 from shared.models import AgentResponse, ConversationRequest
+from src.agents.faq import faq_agent
 
 app = FastAPI(
     title="DoorDash Multi-Agent Demo",
@@ -77,6 +80,34 @@ async def list_restaurants():
     """List all restaurants."""
     restaurants = get_all_restaurants()
     return {"restaurants": restaurants}
+
+
+@app.post("/api/v1/faq")
+async def faq_endpoint(request: ConversationRequest):
+    """
+    FAQ agent endpoint - searches DoorDash help and synthesizes answers.
+
+    Returns comprehensive answers with source citations from help articles.
+    """
+    # Convert to LangChain messages
+    messages = [HumanMessage(content=request.message)]
+
+    # Invoke FAQ agent
+    result = faq_agent.invoke({"messages": messages})
+
+    # Extract final response
+    final_message = result["messages"][-1]
+
+    return {
+        "agent": "faq",
+        "response": final_message.content,
+        "data": {},
+        "requires_handoff": False,
+        "conversation_history": [
+            {"role": "user", "content": request.message},
+            {"role": "assistant", "content": final_message.content}
+        ]
+    }
 
 
 if __name__ == "__main__":
