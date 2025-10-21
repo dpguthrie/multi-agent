@@ -1,18 +1,18 @@
 """Tests for sales agent tools."""
 
-import pytest
-from datetime import date
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
-from shared.database import init_database, get_db
+import pytest
+
 from agents.tools import (
+    SALES_TOOLS,
+    query_average_order_value,
     query_monthly_sales,
     query_revenue_trend,
     query_top_performing_days,
-    query_average_order_value,
-    SALES_TOOLS,
 )
+from shared.database import get_db, init_database
 
 
 @pytest.fixture

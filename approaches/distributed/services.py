@@ -8,7 +8,7 @@ from agents.sales_agent import SALES_SYSTEM_PROMPT
 from agents.support_agent import run_support_agent
 from agents.tools import SALES_TOOLS
 from shared.braintrust_config import start_span_with_parent, traced
-from shared.models import AgentResponse, ConversationRequest, Message
+from shared.models import AgentResponse, ConversationRequest
 
 
 @traced(name="distributed_support_service")

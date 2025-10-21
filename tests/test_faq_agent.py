@@ -1,6 +1,5 @@
 """Integration tests for FAQ agent."""
 
-import pytest
 from unittest.mock import Mock, patch
 
 
@@ -18,8 +17,9 @@ class TestFAQAgent:
     @patch('src.agents.faq.tools.FirecrawlApp')
     def test_faq_agent_complete_flow(self, mock_firecrawl_class, mock_get_llm):
         """Test complete flow: search → fetch → synthesize."""
-        from src.agents.faq import faq_agent
         from langchain_core.messages import AIMessage, HumanMessage
+
+        from src.agents.faq import faq_agent
 
         # Mock Firecrawl
         mock_firecrawl = Mock()
@@ -91,8 +91,9 @@ class TestFAQAgent:
     @patch('src.agents.faq.tools.FirecrawlApp')
     def test_faq_agent_handles_no_results(self, mock_firecrawl_class, mock_get_llm):
         """Test agent handles case where search returns no results."""
-        from src.agents.faq import faq_agent
         from langchain_core.messages import AIMessage, HumanMessage
+
+        from src.agents.faq import faq_agent
 
         # Mock empty search results
         mock_firecrawl = Mock()

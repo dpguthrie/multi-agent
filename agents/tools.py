@@ -4,7 +4,6 @@ from datetime import date
 from typing import Annotated
 
 from shared.database import (
-    DATABASE_PATH,
     get_average_order_value,
     get_monthly_sales,
     get_restaurant,

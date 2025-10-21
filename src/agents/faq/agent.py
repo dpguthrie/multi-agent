@@ -4,7 +4,6 @@ import logging
 from typing import Literal
 
 from langchain.chat_models import init_chat_model
-from langchain.messages import AIMessage
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
@@ -70,8 +69,6 @@ def fetch_article_content(state: MessagesState):
     """Node to fetch article content based on search results."""
     # The previous node should have called search_doordash_help
     # Now we need to extract URLs and fetch articles
-
-    last_message = state["messages"][-1]
 
     # Check if we have search results in tool response
     # For now, let the LLM decide which articles to fetch

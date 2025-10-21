@@ -1,11 +1,12 @@
 """Tests for distributed agent services."""
 
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 
 from approaches.distributed.services import (
-    handle_support_request,
     handle_sales_request,
+    handle_support_request,
 )
 from shared.models import ConversationRequest
 
