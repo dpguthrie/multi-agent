@@ -1,12 +1,10 @@
-"""FAQ agent tools for searching and fetching DoorDash help articles."""
+"""FAQ agent tools for searching DoorDash help articles using Tavily."""
 
 import logging
-import urllib.parse
 from typing import Any
 
-from bs4 import BeautifulSoup
-from firecrawl import FirecrawlApp
 from langchain_core.tools import tool
+from tavily import TavilyClient
 
 from src.config import get_settings
 
@@ -16,100 +14,76 @@ logger = logging.getLogger(__name__)
 @tool
 def search_doordash_help(query: str, max_results: int = 5) -> dict[str, Any]:
     """
-    Search DoorDash merchant help site and return top article links.
+    Search DoorDash merchant help site using Tavily and return top article links.
 
     Args:
-        query: The search query
+        query: The search query (should be condensed keywords, not full question)
         max_results: Maximum number of results to return (default: 5)
 
     Returns:
-        Dict with 'results' list containing title, url, and snippet for each article.
+        Dict with 'results' list containing title, url, and content snippet for each article.
         On error, returns dict with 'error' key.
     """
     try:
-        # Initialize Firecrawl client
         settings = get_settings()
-        firecrawl = FirecrawlApp(api_key=settings.firecrawl_api_key)
+        tavily = TavilyClient(api_key=settings.tavily_api_key)
 
-        # Construct search URL
-        encoded_query = urllib.parse.quote(query)
-        search_url = (
-            f"https://help.doordash.com/merchants/s/global-search/{encoded_query}?language=en_US"
+        logger.info(f"Searching DoorDash help with Tavily: '{query}'")
+
+        # Search with domain restriction to DoorDash help site
+        response = tavily.search(
+            query=f"{query} site:help.doordash.com/merchants",
+            max_results=max_results,
+            include_raw_content=False,  # We don't need the full HTML
+            search_depth="basic",  # Basic is faster and sufficient for this use case
         )
 
-        logger.info(f"Searching DoorDash help: {search_url}")
-
-        # Scrape search results page
-        response = firecrawl.scrape_url(search_url, formats=["markdown", "html"])
-        data = response.get("data", {})
-        html_content = data.get("html", "")
-
-        # Parse HTML to extract article links
-        soup = BeautifulSoup(html_content, "html.parser")
-        list_content = soup.find("div", class_="listContent")
-
-        if not list_content:
-            logger.warning("No listContent div found in search results")
-            return {"results": []}
-
+        # Transform Tavily results to our format
         articles = []
-        result_items = list_content.find_all("li", class_="kbResultStencil", limit=max_results)
+        for result in response.get("results", []):
+            articles.append({
+                "title": result.get("title", "Untitled"),
+                "url": result.get("url", ""),
+                "snippet": result.get("content", ""),
+            })
 
-        for item in result_items:
-            # Extract link and title
-            link_elem = item.find("a")
-            if not link_elem:
-                continue
-
-            url = link_elem.get("href", "")
-            title = link_elem.get_text(strip=True)
-
-            # Extract snippet from resultBody
-            snippet_elem = item.find("div", class_="resultBody")
-            snippet = snippet_elem.get_text(strip=True) if snippet_elem else ""
-
-            articles.append({"title": title, "url": url, "snippet": snippet})
-
-        logger.info(f"Found {len(articles)} articles")
+        logger.info(f"Found {len(articles)} articles via Tavily")
         return {"results": articles}
 
     except Exception as e:
-        logger.error(f"Error searching DoorDash help: {e}")
-        return {"error": f"Unable to fetch help articles: {str(e)}"}
+        logger.error(f"Error searching DoorDash help with Tavily: {e}")
+        return {"error": f"Unable to search help articles: {str(e)}"}
 
 
 @tool
 def fetch_help_article(url: str) -> str:
     """
-    Fetch the full content of a DoorDash help article as markdown.
+    Fetch the full content of a DoorDash help article using Tavily.
 
     Args:
-        url: Article URL (relative path like '/merchants/s/article/...' or full URL)
+        url: Article URL (must be full URL)
 
     Returns:
-        Clean markdown content of the article.
+        Article content as text.
         On error, returns error message as string.
     """
     try:
-        # Initialize Firecrawl client
         settings = get_settings()
-        firecrawl = FirecrawlApp(api_key=settings.firecrawl_api_key)
+        tavily = TavilyClient(api_key=settings.tavily_api_key)
 
-        # Prepend base URL if relative path
-        if url.startswith("/"):
-            full_url = f"https://help.doordash.com{url}"
+        logger.info(f"Fetching help article with Tavily: {url}")
+
+        # Use Tavily extract to get the article content
+        # This works better than scraping for getting clean content
+        response = tavily.extract(urls=[url])
+
+        if response and "results" in response and len(response["results"]) > 0:
+            content = response["results"][0].get("raw_content", "")
+            logger.info(f"Fetched article ({len(content)} characters)")
+            return content
         else:
-            full_url = url
-
-        logger.info(f"Fetching help article: {full_url}")
-
-        # Scrape article content
-        response = firecrawl.scrape_url(full_url, formats=["markdown"])
-        data = response.get("data", {})
-        markdown_content = data.get("markdown", "")
-
-        logger.info(f"Fetched article ({len(markdown_content)} characters)")
-        return markdown_content
+            logger.warning(f"No content extracted from {url}")
+            return "Unable to extract article content."
 
     except Exception as e:
         logger.error(f"Error fetching article {url}: {e}")

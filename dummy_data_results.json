@@ -1,0 +1,122 @@
+[
+  {
+    "question": "What were my total sales last week?",
+    "status": "success",
+    "response_length": 128,
+    "response_preview": "Your total sales for last week were $26.45 on October 19, 2025. Let me know if you need more details or help with anything else!"
+  },
+  {
+    "question": "How many orders did I receive yesterday?",
+    "status": "success",
+    "response_length": 138,
+    "response_preview": "Yesterday, there were no orders received for your restaurant. If you have any more questions or need further assistance, feel free to ask!"
+  },
+  {
+    "question": "What's my best-selling item this month?",
+    "status": "success",
+    "response_length": 110,
+    "response_preview": "Your best-selling item this month is \"Garlic Bread,\" with 7 units sold, bringing in a total revenue of $35.07."
+  },
+  {
+    "question": "Can you show me my sales trend for the past 30 days?",
+    "status": "success",
+    "response_length": 660,
+    "response_preview": "The sales trend for your restaurant over the past 30 days has shown significant fluctuations. Here's a summary:\n\n1. **Sales Trend**: Rather than a consistent upward or downward pattern, your daily sal"
+  },
+  {
+    "question": "What are my business hours?",
+    "status": "success",
+    "response_length": 340,
+    "response_preview": "Here are your restaurant's business hours:\n\n- **Sunday:** 07:00 AM to 09:00 PM\n- **Monday:** Closed\n- **Tuesday:** 08:00 AM to 12:00 AM\n- **Wednesday:** 09:00 AM to 11:00 PM\n- **Thursday:** 10:00 AM t"
+  },
+  {
+    "question": "How do I update my menu prices?",
+    "status": "success",
+    "response_length": 497,
+    "response_preview": "To update your menu prices on DoorDash, follow these steps using the Menu Editor in the Merchant Portal:\n\n1. **Log in to your Merchant Portal**.\n2. Go to the **Menus** tab located on the left side of "
+  },
+  {
+    "question": "What's the commission structure for DoorDash?",
+    "status": "success",
+    "response_length": 726,
+    "response_preview": "DoorDash typically charges a commission on orders placed through their platform, and this is standard for most delivery apps. The specific commission rate and any associated fees can vary depending on"
+  },
+  {
+    "question": "How can I pause my store temporarily?",
+    "status": "success",
+    "response_length": 780,
+    "response_preview": "To temporarily pause your store on DoorDash, here\u2019s a quick guide:\n\n1. **Log in** to your DoorDash Merchant Portal.\n2. **Navigate** to the 'Business Hours' section.\n3. **Select** 'Special Closures/Hou"
+  },
+  {
+    "question": "What are the most popular items in my category?",
+    "status": "success",
+    "response_length": 358,
+    "response_preview": "Here are the most popular items in your restaurant category based on sales:\n\n1. **Chicken Teriyaki** - Sold 19 times.\n2. **Garlic Bread** - Sold 18 times.\n3. **Soft Drink** (Coca-Cola, Sprite, or Fant"
+  },
+  {
+    "question": "How do I handle a customer refund request?",
+    "status": "success",
+    "response_length": 956,
+    "response_preview": "To handle customer refund requests, you can use the self-serve refunds tool in your Merchant Portal:\n\n1. **Self-Serve Refunds Tool**: Issue a refund directly to a Storefront customer using this tool a"
+  },
+  {
+    "question": "What's my average order value this week?",
+    "status": "success",
+    "response_length": 205,
+    "response_preview": "It looks like there were no orders placed for your restaurant this week, so the average order value cannot be calculated. If you have any other questions or need further assistance, feel free to reach"
+  },
+  {
+    "question": "Can you explain how DoorDash promotions work?",
+    "status": "success",
+    "response_length": 1382,
+    "response_preview": "DoorDash offers various types of promotions that merchants can use to enhance sales and attract more customers. Here's an overview:\n\n### Types of Promotions\n\n1. **Discount for Larger Orders**: This pr"
+  },
+  {
+    "question": "How do I add a new menu item?",
+    "status": "success",
+    "response_length": 821,
+    "response_preview": "To add a new menu item to your DoorDash menu, follow these steps:\n\n1. **Log into the Merchant Portal**: Use your credentials to access your DoorDash Merchant Portal.\n\n2. **Go to the Menus Tab**: On th"
+  },
+  {
+    "question": "What are my busiest hours of operation?",
+    "status": "success",
+    "response_length": 234,
+    "response_preview": "Your busiest hours of operation are as follows:\n\n1. **8 AM** - with 7 orders\n2. **7 PM**, **2 PM**, **11 AM**, and **9 AM** - each with 4 orders\n\nThese are the time frames when your restaurant experie"
+  },
+  {
+    "question": "How can I improve my merchant rating?",
+    "status": "success",
+    "response_length": 1125,
+    "response_preview": "To improve your restaurant's merchant rating on DoorDash, consider focusing on several key areas:\n\n1. **Menu Pricing**: Ensure your menu prices are competitive and consistent across different platform"
+  },
+  {
+    "question": "What's my revenue for the current month?",
+    "status": "success",
+    "response_length": 52,
+    "response_preview": "Your total revenue for the current month is $495.38."
+  },
+  {
+    "question": "How do I contact DoorDash support for urgent issues?",
+    "status": "success",
+    "response_length": 585,
+    "response_preview": "For urgent support issues, DoorDash offers several options for restaurant merchants:\n\n1. **Phone Support**: Call the Merchant Support team directly at **855-222-8111** for immediate assistance with li"
+  },
+  {
+    "question": "Can you show me my order volume compared to last month?",
+    "status": "success",
+    "response_length": 141,
+    "response_preview": "Your restaurant had 6 orders last month in September and 5 orders so far in October. Let me know if there's anything else you'd like to know!"
+  },
+  {
+    "question": "What are the delivery fees customers pay?",
+    "status": "success",
+    "response_length": 734,
+    "response_preview": "The delivery fees on DoorDash can vary based on several factors such as order size, distance, and region. Typically, there is a service fee that's calculated as a percentage of the order subtotal, mea"
+  },
+  {
+    "question": "How do I set up special hours for holidays?",
+    "status": "success",
+    "response_length": 814,
+    "response_preview": "You can set up special hours for holidays through the DoorDash Merchant Portal by following these steps:\n\n1. **Log in to your DoorDash Merchant Portal.**\n2. **Navigate to Business Hours:**\n   - Find t"
+  }
+]

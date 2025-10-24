@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     )
     anthropic_api_key: str = Field(..., description="Anthropic API key for LLM calls")
     tavily_api_key: str = Field(..., description="Tavily API key for web search")
+    firecrawl_api_key: str = Field(..., description="Firecrawl API key for web scraping")
 
     # Application settings
     project_name: str = Field(

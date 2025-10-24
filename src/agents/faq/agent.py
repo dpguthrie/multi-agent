@@ -1,13 +1,12 @@
-"""FAQ Agent - LangGraph-based agent for searching and synthesizing DoorDash help articles."""
+"""FAQ Agent - Simplified LangGraph agent for searching DoorDash help articles with Tavily."""
 
 import logging
-from typing import Literal
 
 from langchain.chat_models import init_chat_model
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from src.agents.faq.tools import fetch_help_article, search_doordash_help
+from src.agents.faq.tools import search_doordash_help
 from src.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -25,37 +24,65 @@ def _get_llm():
     return _llm
 
 
-# Create tool nodes
+# Create tool node for search
 search_tool_node = ToolNode([search_doordash_help], name="search_help")
-fetch_tool_node = ToolNode([fetch_help_article], name="fetch_articles")
 
 
 SEARCH_SYSTEM_PROMPT = """You are a DoorDash help search assistant.
-Your job is to take the user's question and search the DoorDash merchant help site for relevant articles.
+Your job is to condense the user's question into 3-5 key search terms, then search for relevant articles.
 
-Call the search_doordash_help tool with the user's query to find help articles.
+IMPORTANT: Extract just the KEY TERMS from the user's question, not the full question.
+
+Examples:
+- User: "How do I set up my DoorDash merchant account for the first time?"
+  → Search terms: "merchant account setup"
+
+- User: "When will I get my refund from DoorDash?"
+  → Search terms: "refund timeline"
+
+- User: "What are the steps to update my menu items and pricing?"
+  → Search terms: "update menu pricing"
+
+Call the search_doordash_help tool with condensed search terms (not the full question).
 """
 
 
 SYNTHESIZE_SYSTEM_PROMPT = """You are a DoorDash merchant support expert.
 
-You have been provided with help articles from the DoorDash help site. Your job is to:
-1. Read and understand the article content
-2. Synthesize a comprehensive answer to the merchant's question
-3. Always cite sources with article titles and URLs in your answer
+You have search results from the DoorDash help site with article titles, URLs, and content snippets.
+
+Your job is to:
+1. Synthesize a comprehensive answer from the search result snippets
+2. ALWAYS cite sources with article titles and URLs
+3. Provide a direct, actionable answer
 
 Format your answer like this:
 - Start with a direct answer to their question
-- Provide relevant details from the articles
-- Include citations like: "According to [Article Title](url)..."
+- Provide relevant details from the snippets
+- Include citations like: "According to the [Article Title](url), ..."
 - End with links to the source articles for further reading
 
 Be professional, clear, and merchant-focused.
 """
 
 
+FALLBACK_SYSTEM_PROMPT = """You are a DoorDash merchant support expert.
+
+The help article search did not return results, BUT you should still answer the merchant's question using your general knowledge of DoorDash merchant operations.
+
+Provide a helpful answer based on general DoorDash merchant knowledge, then note:
+- This answer is based on general knowledge
+- For the most current and specific information, they should:
+  * Check https://help.doordash.com/merchants
+  * Contact DoorDash Merchant Support at 855-973-1040
+  * Email merchant-support@doordash.com
+
+Be professional, helpful, and provide actionable information even without specific help articles.
+"""
+
+
 def search_help_site(state: MessagesState):
-    """Node to search DoorDash help site."""
+    """Node: LLM condenses query and calls search tool."""
     llm = _get_llm()
     llm_with_tools = llm.bind_tools([search_doordash_help], tool_choice="any")
 
@@ -65,83 +92,42 @@ def search_help_site(state: MessagesState):
     return {"messages": [response]}
 
 
-def fetch_article_content(state: MessagesState):
-    """Node to fetch article content based on search results."""
-    # The previous node should have called search_doordash_help
-    # Now we need to extract URLs and fetch articles
-
-    # Check if we have search results in tool response
-    # For now, let the LLM decide which articles to fetch
-    llm = _get_llm()
-    llm_with_tools = llm.bind_tools([fetch_help_article])
-
-    system_message = {
-        "role": "system",
-        "content": "You have search results. Now fetch the top 3-5 most relevant articles using the fetch_help_article tool."
-    }
-    response = llm_with_tools.invoke([system_message] + state["messages"])
-
-    return {"messages": [response]}
-
-
 def synthesize_answer(state: MessagesState):
-    """Node to synthesize final answer from fetched articles."""
+    """Node: Synthesize answer from search results or use fallback."""
     llm = _get_llm()
-    system_message = {"role": "system", "content": SYNTHESIZE_SYSTEM_PROMPT}
 
-    # Don't bind tools - just generate final answer
+    # Check if we have search results with snippets
+    messages_str = " ".join(str(msg.content) for msg in state["messages"])
+    has_results = '"results":' in messages_str and '"title"' in messages_str
+    has_error = "error" in messages_str.lower() or '"results": []' in messages_str
+
+    if has_error or not has_results:
+        system_prompt = FALLBACK_SYSTEM_PROMPT
+        logger.info("No articles found, using LLM general knowledge fallback")
+    else:
+        system_prompt = SYNTHESIZE_SYSTEM_PROMPT
+        logger.info("Search results found, synthesizing answer from snippets")
+
+    system_message = {"role": "system", "content": system_prompt}
     response = llm.invoke([system_message] + state["messages"])
 
     return {"messages": [response]}
 
 
-def should_continue_after_search(state: MessagesState) -> Literal["fetch_articles", END]:
-    """Route after search - fetch articles if search succeeded."""
-    messages = state["messages"]
-    last_message = messages[-1]
+def get_faq_agent():
+    """Build the FAQ agent graph - simplified with Tavily."""
+    builder = StateGraph(MessagesState)
 
-    # If LLM made a tool call, route to fetch
-    if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
-        return "fetch_articles"
+    # Add nodes
+    builder.add_node("search_help_site", search_help_site)  # LLM decides to search
+    builder.add_node("search_help", search_tool_node)  # Execute search
+    builder.add_node("synthesize_answer", synthesize_answer)  # Synthesize answer
 
-    return END
+    # Build graph
+    builder.add_edge(START, "search_help_site")
+    builder.add_edge("search_help_site", "search_help")
+    builder.add_edge("search_help", "synthesize_answer")  # Always synthesize after search
+    builder.add_edge("synthesize_answer", END)
 
-
-def should_continue_after_fetch(state: MessagesState) -> Literal["synthesize_answer", "fetch_articles"]:
-    """Route after fetch - synthesize or fetch more."""
-    messages = state["messages"]
-    last_message = messages[-1]
-
-    # If LLM wants to fetch more articles
-    if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
-        return "fetch_articles"
-
-    return "synthesize_answer"
-
-
-# Build the graph
-builder = StateGraph(MessagesState)
-
-# Add nodes
-builder.add_node("search_help_site", search_help_site)
-builder.add_node("search_help", search_tool_node)
-builder.add_node("fetch_article_content", fetch_article_content)
-builder.add_node("fetch_articles", fetch_tool_node)
-builder.add_node("synthesize_answer", synthesize_answer)
-
-# Add edges
-builder.add_edge(START, "search_help_site")
-builder.add_edge("search_help_site", "search_help")
-builder.add_conditional_edges(
-    "search_help",
-    should_continue_after_search,
-)
-builder.add_edge("fetch_articles", "fetch_article_content")
-builder.add_conditional_edges(
-    "fetch_article_content",
-    should_continue_after_fetch,
-)
-builder.add_edge("synthesize_answer", END)
-
-# Compile the graph
-faq_agent = builder.compile()
+    faq_agent = builder.compile()
+    return faq_agent

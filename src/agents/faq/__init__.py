@@ -1,5 +1,5 @@
 """FAQ Agent for searching and synthesizing DoorDash help articles."""
 
-from src.agents.faq.agent import faq_agent
+from .agent import get_faq_agent
 
-__all__ = ["faq_agent"]
+__all__ = ["get_faq_agent"]

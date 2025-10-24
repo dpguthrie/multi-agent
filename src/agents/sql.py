@@ -1,36 +1,47 @@
-from typing import Literal, TypedDict
+from typing import Literal
 
 from langchain.chat_models import init_chat_model
 from langchain.messages import AIMessage
 from langchain_community.agent_toolkits import SQLDatabaseToolkit
 from langchain_community.utilities import SQLDatabase
-from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from src.agents.state import AgentState
 from src.config import get_settings
-
-
-class SQLAgentState(MessagesState):
-    """State for SQL agent that includes restaurant_id for query scoping."""
-    restaurant_id: int
 
 settings = get_settings()
 
-llm = init_chat_model(model="claude-4-sonnet", api_key=settings.anthropic_api_key)
+llm = init_chat_model(model=settings.openai_model, api_key=settings.openai_api_key)
 db = SQLDatabase.from_uri("sqlite:///doordash.db")
 toolkit = SQLDatabaseToolkit(db=db, llm=llm)
 
 tools = toolkit.get_tools()
 
+# Extract tools before renaming them
+list_tables_tool = next((tool for tool in tools if tool.name == "sql_db_list_tables"), None)
+if list_tables_tool is None:
+    raise ValueError("sql_db_list_tables tool not found in toolkit")
 
-get_schema_tool = next(tool for tool in tools if tool.name == "sql_db_schema")
+get_schema_tool = next((tool for tool in tools if tool.name == "sql_db_schema"), None)
+if get_schema_tool is None:
+    raise ValueError("sql_db_schema tool not found in toolkit")
+
+run_query_tool = next((tool for tool in tools if tool.name == "sql_db_query"), None)
+if run_query_tool is None:
+    raise ValueError("sql_db_query tool not found in toolkit")
+
+# Rename tools for better tracing visibility
+list_tables_tool.name = "list_database_tables"
+get_schema_tool.name = "get_schema"
+run_query_tool.name = "execute_sql_query"
+
+# Create tool nodes
 get_schema_node = ToolNode([get_schema_tool], name="get_schema")
-
-run_query_tool = next(tool for tool in tools if tool.name == "sql_db_query")
 run_query_node = ToolNode([run_query_tool], name="run_query")
 
 
-def call_get_schema(state: SQLAgentState):
+def call_get_schema(state: AgentState):
     # Note that LangChain enforces that all models accept `tool_choice="any"`
     # as well as `tool_choice=<string name of tool>`.
     llm_with_tools = llm.bind_tools([get_schema_tool], tool_choice="any")
@@ -39,16 +50,16 @@ def call_get_schema(state: SQLAgentState):
     return {"messages": [response]}
 
 
-def list_tables(state: SQLAgentState):
+def list_tables(state: AgentState):
+    # Use the already-extracted and renamed list_tables_tool
     tool_call = {
-        "name": "sql_db_list_tables",
+        "name": list_tables_tool.name,
         "args": {},
         "id": "abc123",
         "type": "tool_call",
     }
     tool_call_message = AIMessage(content="", tool_calls=[tool_call])
 
-    list_tables_tool = next(tool for tool in tools if tool.name == "sql_db_list_tables")
     tool_message = list_tables_tool.invoke(tool_call)
     response = AIMessage(f"Available tables: {tool_message.content}")
 
@@ -71,6 +82,14 @@ DO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.) to the databa
 CRITICAL - RESTAURANT SCOPING:
 You are operating in the context of restaurant_id = {restaurant_id}.
 ALL queries MUST be scoped to this restaurant_id. This is a hard requirement.
+Never reference the restaurant_id in your response to the user.  This is an 
+internal detail that should never be exposed to the user.
+
+CRITICAL - ID EXPOSURE:
+Never reference the id of any other table in your response to the user.  This is an 
+internal detail that should never be exposed to the user.  Use another field in the
+table that describes the relevant entity (e.g. name, description, etc.).
+
 
 Tables that MUST include restaurant_id filtering:
 - restaurants: WHERE restaurant_id = {restaurant_id}
@@ -101,11 +120,9 @@ Examples:
 """
 
 
-def generate_query(state: SQLAgentState):
+def generate_query(state: AgentState):
     system_prompt = generate_query_system_prompt_template.format(
-        dialect=db.dialect,
-        limit=5,
-        restaurant_id=state["restaurant_id"]
+        dialect=db.dialect, limit=5, restaurant_id=state["restaurant_id"]
     )
     system_message = {
         "role": "system",
@@ -158,10 +175,9 @@ You will call the appropriate tool to execute the query after running this check
 """
 
 
-def check_query(state: SQLAgentState):
+def check_query(state: AgentState):
     system_prompt = check_query_system_prompt_template.format(
-        dialect=db.dialect,
-        restaurant_id=state["restaurant_id"]
+        dialect=db.dialect, restaurant_id=state["restaurant_id"]
     )
     system_message = {
         "role": "system",
@@ -178,7 +194,7 @@ def check_query(state: SQLAgentState):
     return {"messages": [response]}
 
 
-def should_continue(state: SQLAgentState) -> Literal[END, "check_query"]:  # type: ignore
+def should_continue(state: AgentState) -> Literal[END, "check_query"]:  # type: ignore
     messages = state["messages"]
     last_message = messages[-1]
     if not last_message.tool_calls:  # type: ignore
@@ -187,23 +203,25 @@ def should_continue(state: SQLAgentState) -> Literal[END, "check_query"]:  # typ
         return "check_query"
 
 
-builder = StateGraph(SQLAgentState)
-builder.add_node(list_tables)
-builder.add_node(call_get_schema)
-builder.add_node(get_schema_node, "get_schema")  # type: ignore
-builder.add_node(generate_query)
-builder.add_node(check_query)
-builder.add_node(run_query_node, "run_query")  # type: ignore
+def get_sql_agent():
+    builder = StateGraph(AgentState)
+    builder.add_node(list_tables)
+    builder.add_node(call_get_schema)
+    builder.add_node(get_schema_node, "get_schema")  # type: ignore
+    builder.add_node(generate_query)
+    builder.add_node(check_query)
+    builder.add_node(run_query_node, "run_query")  # type: ignore
 
-builder.add_edge(START, "list_tables")
-builder.add_edge("list_tables", "call_get_schema")
-builder.add_edge("call_get_schema", "get_schema")
-builder.add_edge("get_schema", "generate_query")
-builder.add_conditional_edges(
-    "generate_query",
-    should_continue,
-)
-builder.add_edge("check_query", "run_query")
-builder.add_edge("run_query", "generate_query")
+    builder.add_edge(START, "list_tables")
+    builder.add_edge("list_tables", "call_get_schema")
+    builder.add_edge("call_get_schema", "get_schema")
+    builder.add_edge("get_schema", "generate_query")
+    builder.add_conditional_edges(
+        "generate_query",
+        should_continue,
+    )
+    builder.add_edge("check_query", "run_query")
+    builder.add_edge("run_query", "generate_query")
 
-sql_agent = builder.compile()
+    sql_agent = builder.compile()
+    return sql_agent
